@@ -2,6 +2,6 @@
 
 ## Épidémiologie
 
-[Surveillance de la circulation virale à Montréal](epidemiologie/) · Étude pilote à Montréal-Nord
+[Surveillance du SARS-CoV-2 dans les eaux usées à Montréal](epidemiologie/) · Site « Montreal North »
 
-La première étape consiste à vérifier la couverture des données hebdomadaires avant de comparer les méthodes de prévision.
+L’audit du calendrier historique est terminé. Le dossier présente la méthode, les deux lacunes observées et les scripts de vérification. La comparaison des prévisions reste à réaliser.
