@@ -36,12 +36,32 @@ python3 graphique.py
 
 Le premier script utilise Python standard. Le second requiert Matplotlib. Les deux ont été exécutés. Une [version R de l’audit](audit.R) est aussi disponible, sans validation d’exécution à ce stade.
 
-## Prochaine étape · Prévision à une semaine
+## Étude méthodologique proposée · Dépendance entre deux sites
 
-Définir la mesure hebdomadaire en tenant compte du nombre variable de valeurs par semaine. Vérifier les unités, la comparabilité temporelle et les éventuelles révisions avant de modéliser.
+**Question.** Une fois prise en compte l’histoire de chaque site, une valeur exceptionnellement élevée au Nord coïncide-t-elle avec une valeur exceptionnellement élevée au Sud ? L’indépendance est plus générale que cette seule coïncidence.
 
-La moyenne des trois dernières semaines prédit-elle mieux la valeur suivante que la dernière valeur seule ?
+Référence de travail : Ghoudi, Nasri et Rémillard, [On Testing for Independence Between Generalized Error Models of Several Time Series](https://doi.org/10.1111/jtsa.70065). [Texte intégral](https://arxiv.org/pdf/2410.24003), sections 2, 4.5 et 6. Les auteurs étudient des données financières et de criminalité. Le transfert aux eaux usées est une proposition de ce projet.
 
-Sur 191 semaines, il existe 189 positions possibles pour une fenêtre de trois semaines. **184 fenêtres** seulement sont complètes. Les deux lacunes invalident cinq fenêtres distinctes, car l’une contient les deux lacunes. Ce nombre de fenêtres est distinct du nombre de semaines renseignées.
+### 1. Vérifier les calendriers
 
-Pour chaque prévision, utiliser seulement les observations disponibles à la date considérée. Comparer les erreurs absolues moyennes sur les mêmes semaines de test, avec une cible observée et trois semaines précédentes renseignées. Aucun modèle n’a encore été évalué.
+Exécuter `python3 comparer_sites.py` dans ce dossier avec le même CSV. Le script utilise les valeurs de `viral_load` sans moyenne mobile ni interpolation. Les filtres sont identiques à ceux de l’audit, en ajoutant le site « Montreal South ».
+
+| Indicateur | Résultat |
+|---|---:|
+| Dates avec mesure au Nord | 435 |
+| Dates avec mesure au Sud | 354 |
+| Dates communes aux deux sites | 353 |
+| Semaines contenant au moins une date commune | 175 |
+| Plus longue suite de semaines avec une date commune | 147 |
+
+Entre deux dates communes successives, les écarts vont de 1 à 86 jours. Une ligne de décalage ne correspond donc pas à un délai fixe. La séquence du lundi 8 février 2021 au dimanche 3 décembre 2023 constitue une fenêtre candidate pour l’apprentissage. Une possibilité consiste à conserver la première date commune de chaque semaine. Cela perd des informations et les jours de prélèvement varient. Tester la sensibilité à la dernière date commune et vérifier les protocoles de mesure avant de choisir.
+
+### 2. Comprendre les erreurs généralisées
+
+Pour un modèle continu, calculer le percentile de chaque observation dans la distribution prédite à partir du passé du site. Une valeur de 0,95 indique une observation au 95e percentile prévu. Vérifier auparavant la nature des valeurs répétées et les éventuels seuils de détection. La section 4.5 prévoit une transformation randomisée pour les lois avec des masses ponctuelles.
+
+### 3. Tester une hypothèse
+
+Vérifier pour chaque série la calibration des percentiles et leur indépendance temporelle. Si les modèles conviennent, étudier les rangs des erreurs généralisées avec les tests de l’article. Commencer au décalage zéro. Définir les décalages supplémentaires avant les tests et tenir compte des comparaisons multiples.
+
+Aucun test de dépendance ni modèle prédictif n’a encore été estimé. Une dépendance résiduelle ne démontre ni transmission entre sites ni amélioration des prévisions. Pour examiner cette dernière, comparer hors échantillon un modèle utilisant le passé du Nord à un modèle ajoutant le passé du Sud, en respectant les dates de disponibilité des mesures.
